@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Play Super Coquí Boricua | TainoForge</title>
+<meta name="description" content="Play Super Coquí Boricua free in your browser. A little coquí chases a chupacabras across Puerto Rico.">
+<meta name="theme-color" content="#07141a"><link rel="canonical" href="https://tainoforge.com/play/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="TainoForge">
+<meta property="og:title" content="Play Super Coquí Boricua"><meta property="og:description" content="Free in your browser. A platformer across Puerto Rico.">
+<meta property="og:url" content="https://tainoforge.com/play/"><meta property="og:image" content="https://tainoforge.com/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="index.icon.png"><link rel="apple-touch-icon" href="index.apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#07141a;color:#f4ecd8;font:18px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+html[lang=en] .es,html[lang=es] .en{display:none}
+#canvas{display:block;outline:none;position:fixed;inset:0;visibility:hidden;touch-action:none}
+.playing{overflow:hidden;background:#000}.playing #canvas{visibility:visible}.playing #start{display:none}
+#start{position:relative;z-index:1;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:76px 22px 40px}
+#top{position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:12px 18px}
+#top a,#lang{color:#f0c24b;font-weight:700;padding:10px 4px;min-height:44px}
+#lang{background:none;border:1.5px solid #f0c24b;border-radius:30px;min-width:56px;font-size:15px;cursor:pointer}
+#start img{width:min(620px,100%);height:auto;border-radius:4px;border:1px solid #f0c24b55}
+h1{font:900 clamp(28px,5vw,48px)/1 "Arial Black","Helvetica Neue",sans-serif;margin:0;text-transform:uppercase}
+p{margin:0;max-width:600px}
+#go{background:#f0c24b;color:#140f02;border:0;font-family:inherit;font-weight:800;font-size:22px;line-height:1;padding:19px 44px;cursor:pointer;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+#go:hover{background:#ffd565}
+a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#load{width:min(420px,100%)}#load progress{width:100%;height:18px;accent-color:#f0c24b}
+#err{color:#ffb4a4;font-weight:700}[hidden]{display:none!important}
+.turn{display:none}@media(orientation:portrait) and (pointer:coarse){.turn{display:block;color:#f0c24b;font-weight:700}}
+</style>
+</head>
+<body>
+<canvas id="canvas" tabindex="-1"></canvas>
+<main id="start">
+ <div id="top"><a href="/">← TainoForge</a><button id="lang">ES</button></div>
+ <img src="/scb-hero.webp" alt="" width="1200" height="675">
+ <h1>Super Coquí Boricua</h1>
+ <p><span class="en">Help a little coquí chase a chupacabras across Puerto Rico.</span><span class="es">Ayuda a un coquicito a perseguir a un chupacabras por todo Puerto Rico.</span></p>
+ <button id="go"><span class="en">Play free</span><span class="es">Jugar gratis</span></button>
+ <div id="load" hidden><p role="status"><span class="en">Loading…</span><span class="es">Cargando…</span> <span id="pct"></span></p><progress id="bar" max="100" value="0"></progress></div>
+ <p id="err" role="alert" hidden><span class="en">The game couldn't start. Check your connection, then reload this page.</span><span class="es">El juego no pudo empezar. Revisa tu conexión y vuelve a cargar la página.</span></p>
+ <p class="turn"><span class="en">Turn your phone sideways to play.</span><span class="es">Pon el teléfono de lado para jugar.</span></p>
+ <p><span class="en">Move with the arrows or A/D, jump with Space, X for the tongue, E at the food cart. Phones and tablets get touch buttons.</span><span class="es">Muévete con las flechas o A/D, salta con Espacio, X para la lengua, E en el carrito. En teléfonos y tabletas salen botones en pantalla.</span></p>
+ <p><span class="en">The first load is about 60 to 90 MB, so Wi-Fi is best. Your progress saves in this browser.</span><span class="es">La primera carga es de unos 60 a 90 MB, así que es mejor usar Wi-Fi. Tu progreso se guarda en este navegador.</span></p>
+</main>
+<script src="index.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},h=document.documentElement;
+function set(l){h.lang=l;$('lang').textContent=l==='en'?'ES':'EN';$('lang').setAttribute('aria-label',l==='en'?'Cambiar a español':'Switch to English');
+ document.title=(l==='en'?'Play':'Juega')+' Super Coquí Boricua | TainoForge';try{localStorage.setItem('tf-lang',l)}catch(e){}}
+var s=null;try{s=localStorage.getItem('tf-lang')}catch(e){}
+set(s||((navigator.language||'').slice(0,2)==='es'?'es':'en'));
+$('lang').onclick=function(){set(h.lang==='en'?'es':'en')};
+var CONFIG={args:[],canvas:$('canvas'),canvasResizePolicy:2,emscriptenPoolSize:8,ensureCrossOriginIsolationHeaders:false,executable:'index',experimentalVK:false,
+ fileSizes:{'index.pck':50262004,'index.wasm':39514754},focusCanvas:true,gdextensionLibs:[],godotPoolSize:4};
+function fail(e){console.error(e);$('load').hidden=true;$('err').hidden=false}
+$('go').onclick=function(){
+ $('go').hidden=true;$('load').hidden=false;
+ // Phones: fill the screen and turn sideways where the browser allows it.
+ if(matchMedia('(pointer:coarse)').matches&&h.requestFullscreen){h.requestFullscreen().then(function(){return screen.orientation.lock('landscape')}).catch(function(){})}
+ try{
+  if(Engine.getMissingFeatures({threads:false}).length)throw new Error('Missing browser features');
+  new Engine(CONFIG).startGame({onProgress:function(c,t){if(t>0){var p=Math.min(100,Math.round(c/t*100));$('bar').value=p;$('pct').textContent=p+'%'}}})
+   .then(function(){document.body.classList.add('playing');$('canvas').focus()},fail);
+ }catch(e){fail(e)}
+};
+})();
+</script>
+</body></html>
