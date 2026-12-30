@@ -41,7 +41,7 @@ a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
  <p id="err" role="alert" hidden><span class="en">The game couldn't start. Check your connection, then reload this page.</span><span class="es">El juego no pudo empezar. Revisa tu conexión y vuelve a cargar la página.</span></p>
  <p class="turn"><span class="en">Turn your phone sideways to play.</span><span class="es">Pon el teléfono de lado para jugar.</span></p>
  <p><span class="en">Move with the arrows or A/D, jump with Space, X for the tongue, E at the food cart. Phones and tablets get touch buttons.</span><span class="es">Muévete con las flechas o A/D, salta con Espacio, X para la lengua, E en el carrito. En teléfonos y tabletas salen botones en pantalla.</span></p>
- <p><span class="en">The first load is about 60 to 90 MB, so Wi-Fi is best. Your progress saves in this browser.</span><span class="es">La primera carga es de unos 60 a 90 MB, así que es mejor usar Wi-Fi. Tu progreso se guarda en este navegador.</span></p>
+ <p><span class="en">The first load is about 160 MB, so Wi-Fi is best. Your progress saves in this browser.</span><span class="es">La primera carga es de unos 160 MB, así que es mejor usar Wi-Fi. Tu progreso se guarda en este navegador.</span></p>
 </main>
 <script src="index.js"></script>
 <script>
@@ -52,8 +52,23 @@ function set(l){h.lang=l;$('lang').textContent=l==='en'?'ES':'EN';$('lang').setA
 var s=null;try{s=localStorage.getItem('tf-lang')}catch(e){}
 set(s||((navigator.language||'').slice(0,2)==='es'?'es':'en'));
 $('lang').onclick=function(){set(h.lang==='en'?'es':'en')};
+// GitHub allows 100 MB per file, so the game pack is stored in pieces and joined here as it downloads.
+var PARTS=['coqui-v301.pck.0','coqui-v301.pck.1','coqui-v301.pck.2'],PACK=147045468,realFetch=window.fetch.bind(window);
+window.fetch=function(u,o){
+ if(typeof u!=='string'||!/(^|\/)index\.pck$/.test(u))return realFetch(u,o);
+ var i=0,rd=null,got=0;
+ return Promise.resolve(new Response(new ReadableStream({pull:async function(c){
+  for(;;){
+   if(!rd){
+    if(i===PARTS.length){if(got!==PACK)throw new Error('Game file is incomplete');c.close();return}
+    var res=await realFetch(PARTS[i++]);if(!res.ok)throw new Error('Could not download the game ('+res.status+')');rd=res.body.getReader();
+   }
+   var x=await rd.read();if(x.done){rd=null;continue}
+   got+=x.value.length;c.enqueue(x.value);return;
+  }}}),{status:200,headers:{'Content-Type':'application/octet-stream'}}));
+};
 var CONFIG={args:[],canvas:$('canvas'),canvasResizePolicy:2,emscriptenPoolSize:8,ensureCrossOriginIsolationHeaders:false,executable:'index',experimentalVK:false,
- fileSizes:{'index.pck':50262004,'index.wasm':39514754},focusCanvas:true,gdextensionLibs:[],godotPoolSize:4};
+ fileSizes:{'index.pck':PACK,'index.wasm':39514754},focusCanvas:true,gdextensionLibs:[],godotPoolSize:4};
 function fail(e){console.error(e);$('load').hidden=true;$('err').hidden=false}
 $('go').onclick=function(){
  $('go').hidden=true;$('load').hidden=false;
